@@ -1,9 +1,12 @@
+import { ENV } from './env.js';
+
 /**
  * Configuración global de Anti Librería Misterios.
  *
- * Para conectar con tu Google Sheet real:
- *   Pega aquí la URL de la Aplicación Web generada por Google Apps Script
- *   (termina en "/exec"). Mientras esté vacía, la app funcionará en Modo Demo local.
+ * `API_URL` se inyecta desde `js/env.js`:
+ * - En local: usando `.env` + `node scripts/dev.mjs`.
+ * - En producción: usando el Secret `API_URL` en GitHub Actions al desplegar en GitHub Pages.
+ * - Mientras esté vacía, la aplicación opera automáticamente en Modo Demo local.
  */
 export const CONFIG = {
   SITE_NAME: 'Anti Librería Misterios',
@@ -12,8 +15,7 @@ export const CONFIG = {
   INSTAGRAM_URL: 'https://www.instagram.com/poesiaenvozalta_/',
   INSTAGRAM_HANDLE: '@poesiaenvozalta_',
 
-  // Pega aquí tu URL de Google Apps Script (ej. "https://script.google.com/macros/s/.../exec")
-  API_URL: '',
+  API_URL: (ENV?.API_URL || '').trim(),
 
   // Solo aplica cuando API_URL está vacía (Modo Demo local)
   DEMO_PIN: '1234',

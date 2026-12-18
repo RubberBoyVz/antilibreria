@@ -25,6 +25,9 @@ import {
   parseOpenLibraryResponse
 } from '../js/bookLookup.js';
 
+import { CONFIG } from '../js/config.js';
+import { createDevServer, parseEnvContent } from '../scripts/dev.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CODE_GS_PATH = path.resolve(__dirname, '../apps-script/Code.gs');
 
@@ -395,4 +398,45 @@ test('Code.gs: setupSheet, verify PIN, add individual/múltiple con observacione
   const getAfter = JSON.parse(sandbox.doGet({}).getContent());
   assert.equal(getAfter.count, 1);
   assert.equal(getAfter.books[0].id, addRes.books[1].id);
+});
+
+/* ==================== 4. Variables de entorno (.env) y servidor local ==================== */
+
+test('parseEnvContent soporta comentarios, comillas, prefijo export y URLs', () => {
+  const parsed = parseEnvContent(`
+    # Comentario de prueba
+    API_URL=https://script.google.com/macros/s/TEST_ID/exec
+    export QUOTED="https://example.com/path?a=1&b=2"
+    SINGLE='valor_simple'
+  `);
+  assert.equal(parsed.API_URL, 'https://script.google.com/macros/s/TEST_ID/exec');
+  assert.equal(parsed.QUOTED, 'https://example.com/path?a=1&b=2');
+  assert.equal(parsed.SINGLE, 'valor_simple');
+});
+
+test('CONFIG carga sin errores con js/env.js por defecto en el repositorio', () => {
+  assert.equal(CONFIG.SITE_NAME, 'Anti Librería Misterios');
+  assert.equal(typeof CONFIG.API_URL, 'string');
+});
+
+test('createDevServer inyecta /js/env.js en memoria y bloquea acceso directo a /.env', async () => {
+  const tmpEnv = path.resolve(__dirname, '.tmp-test-env');
+  fs.writeFileSync(tmpEnv, 'API_URL=https://script.google.com/macros/s/DEMO_TEST/exec\n', 'utf8');
+
+  const server = createDevServer({ envPath: tmpEnv });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+  try {
+    const { port } = server.address();
+    const envRes = await fetch(`http://127.0.0.1:${port}/js/env.js`);
+    assert.equal(envRes.status, 200);
+    const envText = await envRes.text();
+    assert.match(envText, /https:\/\/script\.google\.com\/macros\/s\/DEMO_TEST\/exec/);
+
+    const dotEnvRes = await fetch(`http://127.0.0.1:${port}/.env`);
+    assert.equal(dotEnvRes.status, 404);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpEnv, { force: true });
+  }
 });

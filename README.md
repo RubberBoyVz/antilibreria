@@ -1,78 +1,116 @@
-# Anti Librería Misterios · Catálogo e Inventario
+# Anti Librería Misterios
 
-Aplicación web estática, gratuita y de cero mantenimiento para gestionar el inventario del puesto **Anti Librería Misterios** (~100 ejemplares físicos) usando **Google Sheets** como base de datos, **Google Apps Script** como API y un escáner móvil de códigos de barras **ISBN**.
+Catálogo web e inventario móvil de costo cero para **Anti Librería Misterios**, un puesto callejero de libros en movimiento (donación, intercambio y venta).
 
-- **Ubicación**: [Google Maps](https://maps.app.goo.gl/AkJQHt1JLsGq4L8UA)
+- **Ubicación**: [Ver en Google Maps](https://maps.app.goo.gl/AkJQHt1JLsGq4L8UA)
 - **Instagram**: [@poesiaenvozalta_](https://www.instagram.com/poesiaenvozalta_/)
 
 ---
 
-## Características principales
+## ¿Qué es este proyecto?
 
-- **Catálogo público ultrarrápido (`index.html`)**: descarga el inventario en una sola petición (con caché de 5 minutos en `sessionStorage`), filtra al instante en memoria sin importar acentos ni mayúsculas (título, autor, categoría y observaciones) y agrupa copias idénticas bajo una etiqueta `N disponibles` mientras mantiene separadas las copias que difieren en modalidad u observaciones.
-- **Panel móvil del encargado (`admin.html`)**: protegido por PIN, escáner ISBN-13 con cámara trasera (`html5-qrcode`), autocompletado automático (Google Books + respaldo Open Library), captura manual rápida, selector de copias idénticas, aviso no bloqueante si ya existe una copia de ese ISBN, campo de **Observaciones**, baja rápida individual y **cartel QR imprimible**.
-- **Modo demostración local**: mientras `API_URL` en `js/config.js` esté vacía, puedes probar todo el sitio localmente con libros de ejemplo (PIN demo: `1234`).
+Este repositorio alberga una aplicación web estática y ultraligera diseñada para que un puesto callejero de ~100 libros pueda mantener su inventario actualizado desde un celular sin servidores de pago ni bases de datos que se pausen por inactividad:
 
----
-
-## Guía de puesta en marcha en 5 pasos
-
-### Paso 1: Crear la hoja de cálculo en Google Sheets
-1. Crea una hoja nueva en [Google Sheets](https://sheets.new) llamada **Inventario Anti Librería Misterios**.
-2. Abre **Extensiones → Apps Script**.
-3. Borra el código inicial y pega el contenido completo de [`apps-script/Code.gs`](./apps-script/Code.gs).
-4. Guarda el proyecto, selecciona la función **`setupSheet`** en la barra superior y haz clic en **Ejecutar** (autoriza los permisos la primera vez).
-   - Esto crea automáticamente la pestaña `libros` con las 10 columnas (`A:J`): `id`, `isbn`, `title`, `author`, `category`, `cover_url`, `modality`, `status`, `created_at`, `notes`.
-
-### Paso 2: Configurar el PIN del encargado
-1. Dentro del editor de Apps Script, ve a **Configuración del proyecto** (ícono de engrane a la izquierda).
-2. Baja hasta **Propiedades de la secuencia de comandos** y haz clic en **Agregar propiedad**.
-   - **Propiedad**: `ADMIN_PIN`
-   - **Valor**: tu PIN numérico (por ejemplo `4829`).
-3. Haz clic en **Guardar propiedades**.
-
-### Paso 3: Desplegar Google Apps Script como API Web
-1. En Apps Script haz clic en **Implementar → Nueva implementación**.
-2. Selecciona tipo **Aplicación web**.
-3. Configura:
-   - **Ejecutar como**: `Yo`
-   - **Quién tiene acceso**: `Cualquier persona`
-4. Haz clic en **Implementar** y copia la **URL de la aplicación web** (termina en `/exec`).
-   > Si más adelante modificas `Code.gs`, recuerda usar **Implementar → Gestionar implementaciones → Editar (Nueva versión)** para que los cambios se reflejen en la misma URL.
-
-### Paso 4: Conectar el frontend
-1. Abre [`js/config.js`](./js/config.js).
-2. Pega la URL copiada en `API_URL`:
-   ```js
-   API_URL: 'https://script.google.com/macros/s/TU_ID_AQUI/exec',
-   ```
-3. Guarda el archivo. Con esto se desactiva automáticamente el Modo Demo y el sitio se conecta en vivo a tu Google Sheet.
-
-### Paso 5: Publicar en GitHub Pages (HTTPS) e imprimir el QR
-1. Crea un repositorio nuevo en GitHub (por ejemplo `anti-libreria-misterios`).
-2. Conecta este repositorio local y sube la rama `main`:
-   ```bash
-   git add .
-   git commit -m "MVP inicial Anti Librería Misterios"
-   git remote add origin https://github.com/TU_USUARIO/anti-libreria-misterios.git
-   git push -u origin main
-   ```
-3. En GitHub ve a **Settings → Pages**:
-   - **Source**: `Deploy from a branch`
-   - **Branch**: `main` y carpeta `/ (root)` → **Save**.
-4. En 1–2 minutos tu catálogo estará en vivo con HTTPS automático (requisito necesario para usar la cámara en celulares).
-5. Abre `https://TU_USUARIO.github.io/anti-libreria-misterios/admin.html` desde tu celular, inicia sesión con tu PIN y entra a la pestaña **Cartel QR** para imprimir el código QR del puesto.
+- **Para lectores (`index.html`)**: acceso rápido mediante código QR impreso en el puesto. Descarga el inventario en una sola petición (~15–25 KB), lo guarda en caché por 5 minutos y permite buscar al instante en memoria sin importar acentos ni mayúsculas (por título, autor, categoría u observaciones). Agrupa copias idénticas bajo una etiqueta `N disponibles` y muestra por separado copias con distinta modalidad o notas.
+- **Para encargados (`admin.html`)**: panel móvil protegido por PIN con escáner de códigos de barras **ISBN-13** usando la cámara trasera (`html5-qrcode`), autocompletado automático de título, autor, género y portada (Google Books con respaldo en Open Library), captura manual rápida para ediciones antiguas, aviso de copias ya existentes, campo de **Observaciones**, baja rápida por ejemplar físico y generador de **cartel QR imprimible**.
 
 ---
 
-## Desarrollo y pruebas locales
+## Arquitectura (Costo $0 y Cero Mantenimiento)
 
-No requiere instalación de dependencias (`node_modules` vacío):
+```mermaid
+flowchart LR
+    Publico["Visitante (index.html)"] -->|"GET catálogo JSON"| GAS["Google Apps Script"]
+    Admin["Encargado (admin.html)"] -->|"Escáner ISBN"| Meta["Google Books / Open Library"]
+    Admin -->|"POST protegido por PIN"| GAS
+    GAS <-->|"Lectura / Escritura"| Sheet["Google Sheets (pestaña: libros)"]
+```
+
+| Capa | Tecnología | Propósito |
+| :--- | :--- | :--- |
+| Frontend estático | HTML5 + CSS ligero + JS Vanilla (ESM) | Carga instantánea en señal móvil limitada, sin paso de build ni `node_modules`. |
+| Escáner móvil | `html5-qrcode` | Lectura de códigos EAN-13 / ISBN desde el navegador móvil vía HTTPS. |
+| Metadatos ISBN | Google Books API + Open Library API | Autocompletado gratuito de metadatos y portadas desde el cliente. |
+| Base de datos | Google Sheets (10 columnas `A:J`) | Gratuita, permanente y editable manualmente desde el celular si hace falta. |
+| API serverless | Google Apps Script (`apps-script/Code.gs`) | Endpoints `doGet` (lectura pública) y `doPost` (escritura protegida por `ADMIN_PIN`). |
+| Hosting y despliegue | GitHub Pages + GitHub Actions | Alojamiento HTTPS gratuito con inyección de `API_URL` mediante secreto de despliegue. |
+
+> **Nota sobre seguridad**: En una aplicación estática, el navegador del visitante siempre consulta el endpoint público (`doGet`) para leer los libros disponibles. La protección real del inventario reside en el backend (`Code.gs`), donde `ADMIN_PIN` se almacena exclusivamente en `PropertiesService` de Google Apps Script y valida todas las operaciones de escritura (`verify`, `add`, `remove`). Además, el workflow de GitHub Actions evita incluir la URL del script en el código fuente del repositorio.
+
+---
+
+## Estructura del Repositorio
+
+```text
+.
+├── index.html                  # Catálogo público con buscador instantáneo
+├── admin.html                  # Panel privado (PIN, escáner ISBN, alta/baja, cartel QR)
+├── manifest.json               # Manifiesto PWA instalable en móvil
+├── assets/icon.svg             # Ícono vectorial
+├── css/styles.css              # Estilos mobile-first de alto contraste + modo impresión
+├── js/
+│   ├── config.js               # Identidad, enlaces y configuración global
+│   ├── env.js                  # Placeholder vacío en repo (inyectado en local/deploy)
+│   ├── utils.js                # Normalización, validación ISBN, agrupación y cliente API
+│   ├── catalog.js              # Lógica del catálogo público y caché en sessionStorage
+│   ├── bookLookup.js           # Consulta de metadatos ISBN (Google Books + Open Library)
+│   └── admin.js                # PIN, escáner de cámara, alta/baja y generador QR
+├── apps-script/Code.gs         # Backend para Google Sheets (doGet, doPost, setupSheet)
+├── scripts/dev.mjs             # Servidor local sin dependencias con carga de .env
+├── tests/unit.test.mjs         # Suite de pruebas unitarias (node:test)
+└── .github/workflows/deploy.yml # Despliegue automático a GitHub Pages
+```
+
+---
+
+## Desarrollo Local y Pruebas
+
+No requiere instalar dependencias (`npm install` no es necesario). Solo se necesita **Node.js 18+** (o Python 3 para modo demo).
+
+### 1. Probar al instante en Modo Demo
+Sin configurar Google Sheets, el sitio funciona con un inventario de ejemplo guardado en `localStorage` (PIN de prueba: `1234`):
 
 ```bash
-# Levantar servidor estático local (localhost habilita la cámara)
+node scripts/dev.mjs
+# o con Python:
 python3 -m http.server 8080
+```
 
-# Ejecutar pruebas unitarias (utilidades, lookup ISBN y backend Code.gs simulado)
+- Catálogo público: `http://127.0.0.1:8080/index.html`
+- Panel del encargado: `http://127.0.0.1:8080/admin.html`
+
+### 2. Probar conectado a una hoja de Google Sheets (`.env` local)
+Copia la plantilla `.env.example` como `.env` (ignorado por Git) y coloca la URL de tu Web App de Google Apps Script:
+
+```bash
+cp .env.example .env
+# Edita .env con tu API_URL y levanta el servidor local:
+node scripts/dev.mjs
+```
+
+`scripts/dev.mjs` lee `.env` e inyecta `/js/env.js` únicamente en memoria sin modificar archivos rastreados por Git.
+
+### 3. Ejecutar pruebas automatizadas
+
+```bash
 node --test tests/unit.test.mjs
 ```
+
+---
+
+## ¿Cómo adaptar y desplegar este proyecto para otra librería?
+
+Cualquier proyecto comunitario o librería independiente puede reutilizar esta arquitectura haciendo *fork* del repositorio:
+
+1. **Personalizar marca**: editar nombre, enlaces y categorías en [`js/config.js`](./js/config.js) y [`manifest.json`](./manifest.json).
+2. **Crear la base de datos en Google Sheets**:
+   - Crear una hoja en Google Sheets y abrir **Extensiones → Apps Script**.
+   - Pegar [`apps-script/Code.gs`](./apps-script/Code.gs), guardar y ejecutar una vez la función `setupSheet()` (crea la pestaña `libros` con columnas `A:J`: `id`, `isbn`, `title`, `author`, `category`, `cover_url`, `modality`, `status`, `created_at`, `notes`).
+3. **Configurar el PIN de administrador**:
+   - En Apps Script ir a **Configuración del proyecto → Propiedades de la secuencia de comandos** y agregar la propiedad `ADMIN_PIN` con el PIN numérico elegido.
+4. **Publicar el backend de Apps Script**:
+   - Ir a **Implementar → Nueva implementación → Aplicación web** (*Ejecutar como: Yo*, *Quién tiene acceso: Cualquier persona*) y copiar la URL terminada en `/exec`.
+5. **Desplegar en GitHub Pages con GitHub Actions**:
+   - En el repositorio de GitHub ir a **Settings → Secrets and variables → Actions** y crear el secreto **`API_URL`** con la URL copiada en el paso anterior.
+   - Ir a **Settings → Pages → Build and deployment → Source** y seleccionar **GitHub Actions**.
+   - Al hacer *push* a `main` (o ejecutar el workflow manualmente desde la pestaña **Actions**), el sitio quedará publicado con HTTPS automático y listo para imprimir el cartel QR desde `admin.html`.

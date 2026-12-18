@@ -1,3 +1,8 @@
+# Variables de entorno locales (nunca subir secretos)
+.env
+.env.*
+!.env.example
+
 # Especificación técnica interna (excluida del sitio público de GitHub Pages)
 *.pdf
 
