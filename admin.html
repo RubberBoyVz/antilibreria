@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f3a32">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel Encargado · Anti Librería Misterios</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <div class="brand-identity">
+          <img src="./assets/icon.svg" alt="" class="brand-logo" width="42" height="42">
+          <div>
+            <h1 class="brand-title">Panel del Encargado</h1>
+            <p class="brand-subtitle" id="admin-site-name">Anti Librería Misterios</p>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <a href="./index.html" class="pill-link">Ver catálogo</a>
+          <button id="logout-btn" type="button" class="pill-link hidden">Salir</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner hidden no-print" role="note">
+    <strong>Modo demostración local:</strong> los cambios se guardan en este navegador. PIN de prueba: <strong>1234</strong>.
+  </div>
+
+  <main class="container">
+    <!-- Pantalla de acceso por PIN -->
+    <section id="pin-gate" class="card-panel pin-gate stack-md" aria-label="Acceso con PIN">
+      <div>
+        <h2 style="margin: 0 0 6px; font-family: var(--font-serif);">Ingresa tu PIN</h2>
+        <p style="margin: 0; color: var(--ink-muted); font-size: 0.92rem;">
+          Se guardará en este celular para registrar altas y bajas sin pedirlo en cada escaneo.
+        </p>
+      </div>
+
+      <form id="pin-form" class="stack-sm" novalidate>
+        <div class="field">
+          <label for="pin-input">PIN numérico</label>
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            class="input pin-input"
+            placeholder="••••"
+            required
+          >
+        </div>
+
+        <div id="pin-error" class="inline-alert inline-alert--danger hidden" role="alert"></div>
+
+        <button id="pin-submit-btn" type="submit" class="btn btn--primary btn--block">
+          Desbloquear panel
+        </button>
+      </form>
+    </section>
+
+    <!-- Espacio de trabajo privado -->
+    <section id="admin-workspace" class="hidden">
+      <nav class="admin-tabs no-print" role="tablist" aria-label="Secciones del panel">
+        <button type="button" class="tab-btn tab-btn--active" role="tab" aria-selected="true" data-tab="add">
+          + Alta
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="remove">
+          Baja rápida
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="qr">
+          Cartel QR
+        </button>
+      </nav>
+
+      <!-- TAB 1: ALTA DE LIBROS -->
+      <section id="panel-add" class="card-panel stack-md" role="tabpanel">
+        <div class="row-wrap">
+          <button id="start-add-scan-btn" type="button" class="btn btn--accent" style="flex: 1;">
+            Escanear ISBN
+          </button>
+          <button id="manual-entry-btn" type="button" class="btn btn--secondary" style="flex: 1;">
+            Captura manual
+          </button>
+        </div>
+
+        <div id="add-scanner-wrap" class="stack-sm hidden">
+          <div id="add-scanner-reader" class="scanner-box"></div>
+          <button id="stop-add-scan-btn" type="button" class="btn btn--secondary btn--block">
+            Detener cámara
+          </button>
+        </div>
+
+        <div id="scanner-error" class="inline-alert inline-alert--danger hidden" role="alert"></div>
+        <div id="lookup-status" class="inline-alert inline-alert--info hidden" role="status"></div>
+        <div id="duplicate-isbn-alert" class="inline-alert inline-alert--warning hidden" role="status"></div>
+
+        <form id="add-book-form" class="stack-md" novalidate>
+          <div class="field">
+            <label for="book-isbn">ISBN (opcional para libros antiguos)</label>
+            <div class="isbn-row">
+              <input
+                id="book-isbn"
+                type="text"
+                inputmode="numeric"
+                class="input"
+                placeholder="Ej. 9788437604947"
+                autocomplete="off"
+              >
+              <button id="lookup-isbn-btn" type="button" class="btn btn--secondary">
+                Buscar
+              </button>
+            </div>
+          </div>
+
+          <div id="cover-preview-row" class="cover-preview-row hidden">
+            <div id="cover-preview-slot"></div>
+            <div class="field" style="flex: 1;">
+              <label for="book-cover">URL de portada (opcional)</label>
+              <input id="book-cover" type="url" class="input" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="book-title">Título *</label>
+            <input id="book-title" type="text" class="input" required placeholder="Nombre del libro">
+          </div>
+
+          <div class="field">
+            <label for="book-author">Autor *</label>
+            <input id="book-author" type="text" class="input" required placeholder="Autor o autores">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="book-category">Categoría</label>
+              <input
+                id="book-category"
+                type="text"
+                class="input"
+                list="category-datalist"
+                placeholder="Ej. Poesía, Novela..."
+              >
+              <datalist id="category-datalist"></datalist>
+            </div>
+
+            <div class="field">
+              <label for="book-quantity">Copias idénticas</label>
+              <input
+                id="book-quantity"
+                type="number"
+                class="input"
+                min="1"
+                max="10"
+                value="1"
+              >
+              <span class="field-hint">Crea una fila individual por cada copia física.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Modalidad</label>
+            <div class="modality-group" role="radiogroup" aria-label="Modalidad del ejemplar">
+              <label class="modality-option">
+                <input type="radio" name="modality" value="donacion">
+                <span>Donación</span>
+              </label>
+              <label class="modality-option">
+                <input type="radio" name="modality" value="intercambio" checked>
+                <span>Intercambio</span>
+              </label>
+              <label class="modality-option">
+                <input type="radio" name="modality" value="venta">
+                <span>Venta</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="book-notes">Observaciones (opcional)</label>
+            <textarea
+              id="book-notes"
+              class="textarea"
+              placeholder="Ej. Pasta dura, buen estado, edición 1982, precio sugerido $80..."
+            ></textarea>
+            <span class="field-hint">Útil para anotar estado, precio o diferenciar copias del mismo libro.</span>
+          </div>
+
+          <div class="row-wrap">
+            <button id="save-book-btn" type="submit" class="btn btn--primary" style="flex: 2;">
+              Guardar en inventario
+            </button>
+            <button id="clear-form-btn" type="button" class="btn btn--secondary" style="flex: 1;">
+              Limpiar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: BAJA RÁPIDA -->
+      <section id="panel-remove" class="card-panel stack-md hidden" role="tabpanel">
+        <div class="row-wrap">
+          <button id="start-remove-scan-btn" type="button" class="btn btn--accent" style="flex: 1;">
+            Escanear para dar de baja
+          </button>
+          <button id="admin-refresh-btn" type="button" class="btn btn--secondary">
+            Actualizar lista
+          </button>
+        </div>
+
+        <div id="remove-scanner-wrap" class="stack-sm hidden">
+          <div id="remove-scanner-reader" class="scanner-box"></div>
+          <button id="stop-remove-scan-btn" type="button" class="btn btn--secondary btn--block">
+            Detener cámara
+          </button>
+        </div>
+
+        <div class="search-box">
+          <label for="remove-search-input" class="sr-only">Filtrar ejemplares para dar de baja</label>
+          <input
+            id="remove-search-input"
+            type="search"
+            class="search-input"
+            style="padding-left: 14px;"
+            placeholder="Buscar por título, autor, ISBN u observación..."
+            autocomplete="off"
+          >
+          <button
+            id="clear-remove-search-btn"
+            type="button"
+            class="clear-search-btn hidden"
+            aria-label="Limpiar filtro"
+          >&times;</button>
+        </div>
+
+        <div id="remove-match-banner" class="inline-alert inline-alert--warning hidden" role="status"></div>
+        <div id="remove-count" class="results-summary">Cargando inventario...</div>
+        <div id="remove-book-list" class="stack-sm"></div>
+      </section>
+
+      <!-- TAB 3: CARTEL QR IMPRIMIBLE -->
+      <section id="panel-qr" class="card-panel stack-md hidden" role="tabpanel">
+        <div class="field no-print">
+          <label for="qr-url-input">URL del catálogo público</label>
+          <input id="qr-url-input" type="url" class="input" placeholder="https://tu-usuario.github.io/antilibreria/">
+          <span class="field-hint">Cuando publiques en GitHub Pages, esta URL se detectará automáticamente.</span>
+        </div>
+
+        <div class="qr-poster" id="qr-poster">
+          <h2 id="qr-poster-title">Anti Librería Misterios</h2>
+          <p class="qr-poster-subtitle">Escanea para ver los libros disponibles ahora mismo</p>
+          <div id="qr-box" class="qr-box" aria-label="Código QR del catálogo"></div>
+          <p id="qr-url-caption" class="qr-url-caption"></p>
+          <p style="margin: 0; font-weight: 700; color: var(--primary);" id="qr-ig-caption">@poesiaenvozalta_</p>
+        </div>
+
+        <div class="row-wrap no-print" style="justify-content: center;">
+          <button id="print-qr-btn" type="button" class="btn btn--primary">
+            Imprimir cartel QR
+          </button>
+          <button id="copy-qr-url-btn" type="button" class="btn btn--secondary">
+            Copiar enlace
+          </button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span>Anti Librería Misterios · Inventario móvil</span>
+      <a href="./index.html">Volver al catálogo público</a>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- Librerías ligeras fijadas por versión (escáner ISBN + generador QR SVG local) -->
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>

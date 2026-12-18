@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f3a32">
+  <meta name="description" content="Catálogo de libros disponibles en Anti Librería Misterios. Consulta al instante títulos para donación, intercambio y venta.">
+  <title>Anti Librería Misterios · Catálogo</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <div class="brand-identity">
+          <img src="./assets/icon.svg" alt="" class="brand-logo" width="42" height="42">
+          <div>
+            <h1 class="brand-title" id="site-title">Anti Librería Misterios</h1>
+            <p class="brand-subtitle" id="site-tagline">Puesto de libros · Donación, intercambio y venta</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="header-links" aria-label="Enlaces del puesto">
+        <a
+          id="maps-link"
+          class="pill-link"
+          href="https://maps.app.goo.gl/AkJQHt1JLsGq4L8UA"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span>Ubicación (Maps)</span>
+        </a>
+        <a
+          id="instagram-link"
+          class="pill-link"
+          href="https://www.instagram.com/poesiaenvozalta_/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+          <span id="instagram-handle">@poesiaenvozalta_</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner hidden" role="note">
+    <strong>Modo demostración local:</strong> viendo inventario de ejemplo. Configura tu URL de Google Apps Script en <code>js/config.js</code> para conectar tu Google Sheet.
+  </div>
+
+  <section class="search-dock" aria-label="Buscador y filtros">
+    <div class="container">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <label for="search-input" class="sr-only">Buscar libros por título, autor o categoría</label>
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="Buscar título, autor, género o nota..."
+            autocomplete="off"
+            enterkeyhint="search"
+          >
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="clear-search-btn hidden"
+            aria-label="Limpiar búsqueda"
+          >&times;</button>
+        </div>
+
+        <button
+          id="refresh-btn"
+          type="button"
+          class="icon-btn"
+          title="Actualizar inventario"
+          aria-label="Actualizar inventario"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="filter-strip" id="modality-chips" role="group" aria-label="Filtrar por modalidad">
+        <button type="button" class="chip chip--active" data-modality="all">Todos</button>
+        <button type="button" class="chip" data-modality="donacion">Donación</button>
+        <button type="button" class="chip" data-modality="intercambio">Intercambio</button>
+        <button type="button" class="chip" data-modality="venta">Venta</button>
+      </div>
+
+      <div class="category-select-row">
+        <span id="results-summary" class="results-summary" aria-live="polite">Cargando catálogo...</span>
+        <label for="category-select" class="sr-only">Filtrar por categoría</label>
+        <select id="category-select" class="compact-select">
+          <option value="all">Todas las categorías</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="loading-state" class="book-grid" aria-label="Cargando libros">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+
+    <div id="error-state" class="state-panel hidden" role="alert">
+      <h2>No pudimos cargar el catálogo</h2>
+      <p id="error-message">Revisa tu conexión móvil e inténtalo nuevamente.</p>
+      <button id="retry-btn" type="button" class="btn btn--primary">Reintentar</button>
+    </div>
+
+    <div id="empty-state" class="state-panel hidden">
+      <h2 id="empty-title">Sin coincidencias</h2>
+      <p id="empty-message">Prueba con otro título, autor o quita los filtros activos.</p>
+      <button id="reset-filters-btn" type="button" class="btn btn--secondary">Mostrar todos los libros</button>
+    </div>
+
+    <section id="book-grid" class="book-grid hidden" aria-label="Libros disponibles"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Anti Librería Misterios · Catálogo en vivo</span>
+      <a href="./admin.html">Panel del encargado</a>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/catalog.js"></script>
+</body>
+</html>

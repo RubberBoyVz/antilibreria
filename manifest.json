@@ -1,0 +1,20 @@
+{
+  "name": "Anti Librería Misterios",
+  "short_name": "Misterios",
+  "description": "Catálogo e inventario móvil de Anti Librería Misterios",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f4ec",
+  "theme_color": "#1f3a32",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

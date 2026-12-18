@@ -1,0 +1,15 @@
+# Especificación técnica interna (excluida del sitio público de GitHub Pages)
+*.pdf
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores y temporales
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.log

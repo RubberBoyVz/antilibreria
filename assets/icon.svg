@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Anti Librería Misterios">
+  <rect width="512" height="512" rx="104" fill="#1f3a32"/>
+  <g transform="translate(86 112)">
+    <!-- Libro abierto -->
+    <path d="M170 52 C126 30, 58 28, 12 48 L12 246 C58 226, 126 228, 170 250 Z" fill="#f8f4ec"/>
+    <path d="M170 52 C214 30, 282 28, 328 48 L328 246 C282 226, 214 228, 170 250 Z" fill="#efe7d8"/>
+    <path d="M170 52 L170 250" stroke="#1f3a32" stroke-width="8" stroke-linecap="round"/>
+    <!-- Líneas tipográficas sutiles -->
+    <line x1="42" y1="96" x2="138" y2="96" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <line x1="42" y1="130" x2="128" y2="130" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <line x1="42" y1="164" x2="136" y2="164" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <line x1="202" y1="96" x2="298" y2="96" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <line x1="202" y1="130" x2="288" y2="130" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <line x1="202" y1="164" x2="296" y2="164" stroke="#1f3a32" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+    <!-- Separador / marcador terracota -->
+    <path d="M236 38 L272 38 L272 132 L254 114 L236 132 Z" fill="#b55233"/>
+  </g>
+</svg>
